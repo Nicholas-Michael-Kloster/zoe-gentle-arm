@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3D Binary STL Viewer — zoe-gentle-arm Educational Prototype</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./assets/styles.css">
+</head>
+<body>
+  <div class="r4-banner" role="region" aria-label="Educational and Research Prototype Safety Notice">
+    <div class="r4-banner-inner">
+      <div class="r4-banner-title">
+        OPEN-SOURCE EDUCATIONAL &amp; RESEARCH HARDWARE PROTOTYPE ONLY — Synthetic BSI (Bio-Inspired Synthetic Interface, &ldquo;because every kid should be able to pet a cat&rdquo;), strictly non-sentient passive mechanics. Real prosthetic fitting for any child requires a licensed Certified Prosthetist-Orthotist (CPO), pediatric occupational therapist (OT), and appropriate regulatory/medical review.
+      </div>
+      <div class="r4-flags-strip" aria-label="Safety metadata flags">
+        <span class="r4-flag-pill">medical_device_cleared=False</span>
+        <span class="r4-flag-pill">clinical_action_authorized=False</span>
+        <span class="r4-flag-pill">cure_claim=False</span>
+        <span class="r4-flag-pill">sentience_claimed=False</span>
+        <span class="r4-flag-pill">executed=False</span>
+        <span class="r4-flag-pill">tokens_used=0</span>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="brand" href="./index.html">
+        <span class="brand-mark" aria-hidden="true">ZG</span>
+        <span class="brand-text">
+          <strong>zoe-gentle-arm</strong>
+          <span>Zero-CDN WebGL1 Binary STL Inspector</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a class="nav-link" href="./index.html">Showcase &amp; Simulator</a>
+        <a class="nav-link active" href="./viewer.html">Interactive 3D STL Viewer</a>
+        <a class="nav-link" href="./PRINT_GUIDE.txt">Print &amp; BOM Guide (.txt)</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <div class="section-header">
+        <div>
+          <h1>Interactive 3D Binary STL Viewer (Transradial, Full-Arm &amp; 12 Parts)</h1>
+          <p class="section-subtitle">Original from-scratch <code>DataView</code> binary STL parser and non-indexed WebGL1 renderer (+X distal, +Y hinge axis, +Z dorsal up; zero CDN, event-driven rendering).</p>
+        </div>
+        <a class="btn btn-sm" href="./index.html">&larr; Back to Kinematics Showcase</a>
+      </div>
+
+      <div class="viewer-layout">
+        <aside class="controls-panel" aria-label="3D viewer controls">
+          <div class="control-group">
+            <span class="control-label-row">Assembly / Inspection Mode</span>
+            <div class="segmented" role="group" aria-label="Assembly view mode">
+              <button type="button" class="seg-btn active" data-vmode-btn="transradial">Transradial (5 parts)</button>
+              <button type="button" class="seg-btn" data-vmode-btn="full_arm">Full-Arm (8 parts)</button>
+              <button type="button" class="seg-btn" data-vmode-btn="single">Single STL</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <span class="control-label-row">Pediatric Growth Preset</span>
+            <div class="segmented" role="group" aria-label="Pediatric size preset">
+              <button type="button" class="seg-btn" data-vsize-btn="small">Small (4–6y)</button>
+              <button type="button" class="seg-btn active" data-vsize-btn="medium">Medium (7–9y)</button>
+              <button type="button" class="seg-btn" data-vsize-btn="large">Large (10–12y)</button>
+            </div>
+            <span class="control-hint" id="tel-size-summary">MEDIUM (7-9y): Forearm 190 mm | Liner 3 mm | Growth Travel 25 mm | Palm 62 mm</span>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="ctrl-explode">Exploded View Separation</label>
+              <button type="button" id="btn-toggle-explode" class="btn btn-sm">Toggle Explode</button>
+            </div>
+            <input id="ctrl-explode" type="range" min="0" max="80" step="2" value="0">
+            <span class="control-hint" id="explode-note">Separation: 0 mm</span>
+          </div>
+
+          <div class="control-group">
+            <label for="ctrl-part-select" style="font-size:0.86rem; font-weight:600;">Single-Part STL Inspector (All 12 Meshes)</label>
+            <select id="ctrl-part-select" aria-label="Select STL file"></select>
+          </div>
+
+          <div class="control-group">
+            <span class="control-label-row">Surface Shading</span>
+            <div class="segmented" role="group" aria-label="Shading mode">
+              <button type="button" class="seg-btn active" data-shading-btn="smooth">Smooth Normals</button>
+              <button type="button" class="seg-btn" data-shading-btn="flat">Flat Facets</button>
+            </div>
+          </div>
+
+          <div class="drop-zone" id="stl-drop-zone">
+            <strong>Inspect Local Binary <code>.stl</code></strong>
+            <p style="margin:0.25rem 0 0.5rem;">Drag &amp; drop any binary <code>.stl</code> (&le; 50 MB) here or choose a file:</p>
+            <input id="ctrl-local-stl" type="file" accept=".stl" aria-label="Upload local binary STL file">
+          </div>
+        </aside>
+
+        <div class="viewer-stage-card">
+          <div class="viewer-toolbar">
+            <strong id="tel-active-name">Transradial Exploded Assembly (5 Medium STLs)</strong>
+            <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm" id="btn-zoom-in" aria-label="Zoom in">Zoom +</button>
+              <button type="button" class="btn btn-sm" id="btn-zoom-out" aria-label="Zoom out">Zoom &minus;</button>
+              <button type="button" class="btn btn-sm btn-primary" id="btn-reset-cam">Reset Camera</button>
+            </div>
+          </div>
+
+          <div id="webgl-fallback-banner" class="notice-banner notice-warn" hidden>
+            WebGL is unavailable in this browser context; displaying interactive 2D depth-sorted canvas fallback renderer.
+          </div>
+
+          <div id="viewer-error-banner" class="notice-banner notice-error" role="alert" hidden></div>
+
+          <div class="viewer-canvas-wrap">
+            <canvas id="stl-canvas" aria-label="Interactive 3D STL WebGL canvas"></canvas>
+            <canvas id="stl-fallback-canvas" aria-label="Interactive 2D fallback STL canvas" hidden></canvas>
+            <div class="viewer-overlay-hint">Left-drag: Orbit &bull; Right/Shift-drag: Pan &bull; Wheel: Zoom</div>
+          </div>
+
+          <div class="viz-box">
+            <h3>Binary STL Geometry &amp; Framing Telemetry</h3>
+            <table class="telemetry-table">
+              <tbody>
+                <tr>
+                  <th>80-Byte ASCII Header</th>
+                  <td id="tel-header">zoe-gentle-arm EDUCATIONAL PROTOTYPE NOT MEDICAL</td>
+                </tr>
+                <tr>
+                  <th>Triangles / Vertices</th>
+                  <td id="tel-tris">30,784 tris (92,352 verts)</td>
+                </tr>
+                <tr>
+                  <th>Binary Byte Size</th>
+                  <td id="tel-bytes">1,539,284 bytes</td>
+                </tr>
+                <tr>
+                  <th>Bounding Box Min</th>
+                  <td id="tel-bbox-min">(0.00, -37.40, -37.40) mm</td>
+                </tr>
+                <tr>
+                  <th>Bounding Box Max</th>
+                  <td id="tel-bbox-max">(309.97, 58.74, 54.60) mm</td>
+                </tr>
+                <tr>
+                  <th>Bounding Box Size</th>
+                  <td id="tel-bbox-size">309.97 x 96.14 x 92.00 mm</td>
+                </tr>
+                <tr>
+                  <th>Centroid</th>
+                  <td id="tel-centroid">(126.79, 0.58, 2.97) mm</td>
+                </tr>
+                <tr>
+                  <th>Signed Volume</th>
+                  <td id="tel-volume">283.21 cm^3</td>
+                </tr>
+                <tr>
+                  <th>Surface Area</th>
+                  <td id="tel-area">1706.22 cm^2</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <div class="footer-links">
+        <a href="./index.html">Showcase &amp; Simulator</a>
+        <a href="./viewer.html">Interactive 3D STL Viewer</a>
+        <a href="./PRINT_GUIDE.txt">Print &amp; BOM Guide (PRINT_GUIDE.txt)</a>
+        <a href="./assets/manifest.json">Prototype Manifest (JSON)</a>
+      </div>
+      <pre class="footer-disclaimer">OPEN-SOURCE EDUCATIONAL &amp; RESEARCH HARDWARE PROTOTYPE ONLY (not a medical device; medical_device_cleared=False, clinical_action_authorized=False, cure_claim=False, sentience_claimed=False, executed=False, tokens_used=0). Real prosthetic fitting for any child requires a licensed Certified Prosthetist-Orthotist (CPO), pediatric occupational therapist (OT), and appropriate regulatory/medical review.
+
+Scope &amp; Bio-Inspired Framing:
+  This project is an open-source educational and research hardware prototype exploring a bio-inspired synthetic interface ('synthetic BSI') with passive compliant mechanics for gentle touch ('because every kid should be able to pet a cat'). It models non-sentient passive mechanical force limiting and offline tactile bounds only, with zero autonomous clinical actuation.
+
+Mandatory Clinical &amp; Regulatory Review:
+  This prototype is NOT a cleared or approved medical device and is NOT authorized for clinical use, patient fitting, or therapeutic claims. Any real prosthetic evaluation, sizing, liner selection, or fitting for a child requires a licensed Certified Prosthetist-Orthotist (CPO), a pediatric occupational therapist (OT), and appropriate regulatory and medical review.
+
+Safety Metadata Flags:
+  medical_device_cleared=False, clinical_action_authorized=False, cure_claim=False, sentience_claimed=False, executed=False, tokens_used=0.</pre>
+    </div>
+  </footer>
+
+  <script src="./assets/stl_viewer.js"></script>
+</body>
+</html>

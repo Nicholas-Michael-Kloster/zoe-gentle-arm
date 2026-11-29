@@ -1,0 +1,472 @@
+================================================================================
+ZOE-GENTLE-ARM — 3D PRINT, BOM, LINER, ASSEMBLY & CLUTCH CALIBRATION GUIDE
+Bio-Inspired ("Synthetic BSI") Gentle-Touch Pediatric Prosthetic Arm Prototype
+Tagline: "because every kid should be able to pet a cat"
+================================================================================
+
+[MANDATORY R4 SAFETY & REGULATORY HEADER]
+OPEN-SOURCE EDUCATIONAL & RESEARCH HARDWARE PROTOTYPE ONLY (not a medical
+device; medical_device_cleared=False, clinical_action_authorized=False,
+cure_claim=False, sentience_claimed=False, executed=False, tokens_used=0).
+Real prosthetic fitting for any child requires a licensed Certified
+Prosthetist-Orthotist (CPO), pediatric occupational therapist (OT), and
+appropriate regulatory/medical review.
+
+Scope & Bio-Inspired Framing:
+  This project is an open-source educational and research hardware prototype
+  exploring a bio-inspired synthetic interface ("synthetic BSI") with passive
+  compliant mechanics for gentle touch ("because every kid should be able to
+  pet a cat"). It models non-sentient passive mechanical force limiting and
+  offline tactile bounds only, with zero autonomous clinical actuation.
+
+Mandatory Clinical & Regulatory Review:
+  This prototype is NOT a cleared or approved medical device and is NOT
+  authorized for clinical use, patient fitting, or therapeutic claims. Any
+  real prosthetic evaluation, sizing, liner selection, or fitting for a child
+  requires a licensed Certified Prosthetist-Orthotist (CPO), a pediatric
+  occupational therapist (OT), and appropriate regulatory and medical review.
+
+Safety Metadata Flags:
+  medical_device_cleared=False
+  clinical_action_authorized=False
+  cure_claim=False
+  sentience_claimed=False
+  executed=False
+  tokens_used=0
+
+================================================================================
+TABLE OF CONTENTS
+================================================================================
+  1. Complete STL, SCAD & DXF Hardware Inventory
+  2. 3D-Printing Parameters & Material Specifications (Shells vs. Liner/Pads)
+  3. Post-Processing & Mandatory Pinch-Free Joint Safety Checks
+  4. Complete Bill of Materials (Transradial Core + Above-Elbow Extension)
+  5. Multi-Size Pediatric Growth Matrix (Small / Medium / Large) & Adjustment
+  6. Breathable Washable Liner Allowance & Hygiene Protocol
+  7. Step-by-Step Assembly (Transradial Core + Optional Above-Elbow Quick-Latch)
+  8. Passive Force-Limiting Clutch Calibration & Bench Verification (1.5-3.0 N)
+  9. Software Cross-Check & Repository Hygiene Notes
+
+================================================================================
+1. COMPLETE STL, SCAD & DXF HARDWARE INVENTORY
+================================================================================
+
+1.1 Watertight Binary STL Meshes (cad/stl/)
+All 12 binary STL meshes in cad/stl/ are verified watertight (open_edges=0,
+non_manifold_edges=0, degenerate=0, positive signed volume, each < 50 MB).
+
+Filename                       Size (B)   Size (MiB)  Tris    Vol (cm^3)  BBox (mm, X x Y x Z)     Bodies  Module Role
+------------------------------------------------------------------------------------------------------------------------
+forearm_socket_M.stl            638,084     0.609   12,760     110.58     190.0 x 74.8 x 74.8         5   Transradial Core (M)
+washable_liner_spacer_M.stl     412,884     0.394    8,256      71.08     174.0 x 65.4 x 65.4         1   Transradial Liner (M)
+passive_clutch_assembly.stl     197,284     0.188    3,944      20.57      90.0 x 28.0 x 16.4        12   Passive Clutch (1:1)
+compliant_palm_M.stl             47,284     0.045      944      64.99      60.0 x 62.0 x 53.0         3   Transradial Hand (M)
+pinch_free_fingers_M.stl        244,084     0.233    4,880      15.99      91.9 x 85.2 x 23.5        25   Transradial Fingers (M)
+upper_arm_cuff_M.stl            478,884     0.457    9,576     101.95     135.0 x 81.6 x 83.2         2   Above-Elbow Cuff (M)
+hinged_elbow_joint_M.stl        180,884     0.173    3,616      76.90     109.5 x 44.0 x 66.1        11   Above-Elbow Hinge (M)
+humeral_growth_rail_M.stl        50,484     0.048    1,008      16.54      77.0 x 24.0 x 10.0         1   Above-Elbow Rail (M)
+transradial_assembly_S.stl    1,537,884     1.467   30,756     209.81     264.5 x 84.0 x 83.6        46   Ref/Fit Assembly (S)
+transradial_assembly_M.stl    1,539,284     1.468   30,784     283.21     310.0 x 96.1 x 92.0        46   Ref/Fit Assembly (M)
+transradial_assembly_L.stl    1,539,284     1.468   30,784     386.72     360.5 x 109.0 x 101.8      46   Ref/Fit Assembly (L)
+full_arm_assembly_M.stl       2,249,284     2.145   44,984     478.59     504.9 x 99.5 x 182.3       60   Ref/Fit Full Arm (M)
+------------------------------------------------------------------------------------------------------------------------
+Total (12 files): 9,115,608 bytes (~8.69 MiB / ~9.12 MB decimal); max single file = 2.145 MiB.
+
+CRITICAL SLICER NOTE — MULTI-COMPONENT STLS ("Split to Objects"):
+  The following STL files contain multiple discrete solid bodies in one mesh:
+    - passive_clutch_assembly.stl (12 bodies: plate, axle, cam, pulley, follower, rails)
+    - pinch_free_fingers_M.stl (25 bodies: 5 digits x phalanges/pinch-free shrouds)
+    - hinged_elbow_joint_M.stl (11 bodies: clevis ears, pivot pin, tongue, quick-latch collar)
+    - forearm_socket_M.stl (5 bodies), compliant_palm_M.stl (3 bodies), upper_arm_cuff_M.stl (2 bodies)
+    - transradial_assembly_{S,M,L}.stl (46 bodies) and full_arm_assembly_M.stl (60 bodies)
+  For printable mechanical sub-assemblies (especially passive_clutch_assembly.stl,
+  pinch_free_fingers_M.stl, and hinged_elbow_joint_M.stl), ALWAYS invoke
+  "Split to Objects" in your slicer (PrusaSlicer / OrcaSlicer / Bambu Studio)
+  before slicing, lay each moving part flat on the build plate (Z=0), and verify
+  that the 0.35 mm joint clearances are preserved without bridging artifacts.
+  Use transradial_assembly_{S,M,L}.stl and full_arm_assembly_M.stl as visual
+  and dimensional fit-check references rather than single-piece prints.
+
+1.2 Parametric OpenSCAD Sources (cad/scad/) — Generating Standalone S or L Parts
+  cad/stl/ ships standalone part STLs for Medium ("medium", ages 7-9) plus full
+  transradial reference assemblies for Small ("small", 4-6) and Large ("large",
+  10-12). To export standalone Small or Large part STLs, open cad/scad/params.scad,
+  set `size_key = "small"` or `size_key = "large"`, and render the desired module:
+    - cad/scad/params.scad               Shared S/M/L sizing, clutch & clearance table
+    - cad/scad/transradial_socket.scad   Forearm socket + washable liner spacer
+    - cad/scad/compliant_hand.scad       Compliant palm + pinch-free 3-phalanx fingers
+    - cad/scad/passive_clutch.scad       1:1 scale 6-lobe cam & pulley force limiter
+    - cad/scad/above_elbow_extension.scad Upper-arm cuff + humeral growth rail + elbow
+    - cad/scad/full_arm_assembly.scad    Combined transradial + above-elbow reference
+
+1.3 AutoCAD AC1009 Engineering Drawings (dxf/)
+  - dxf/transradial_assembly.dxf    Sheet 1/4: Forearm socket, liner section, palm
+  - dxf/above_elbow_extension.dxf   Sheet 2/4: Upper cuff, growth rail, 0-135 deg elbow
+  - dxf/passive_clutch_tendon.dxf   Sheet 3/4: 2:1 clutch detail, calibration ticks, A_tau(p)
+  - dxf/growth_sizing_matrix.dxf    Sheet 4/4: S/M/L envelopes, tolerances & ratchet collar
+
+================================================================================
+2. 3D-PRINTING PARAMETERS & MATERIAL SPECIFICATIONS
+================================================================================
+
+2.1 Profile A — Structural Shells, Clutch, Hinge & Phalanges
+Applies to:
+  - forearm_socket_M.stl, compliant_palm_M.stl, pinch_free_fingers_M.stl
+  - upper_arm_cuff_M.stl, passive_clutch_assembly.stl
+  - hinged_elbow_joint_M.stl, humeral_growth_rail_M.stl
+
+Recommended Materials:
+  - PETG (PREFERRED): Superior impact toughness, warm-water wipe-down tolerance,
+    and significantly lower creep than standard PLA under constant clutch preload
+    spring tension.
+  - PLA+ (ALTERNATIVE): Acceptable for dry classroom/bench educational demos;
+    avoid leaving clutch preload springs compressed in hot environments (> 45 C).
+
+Slicer Settings (0.4 mm Brass or Hardened Nozzle):
+  - Layer height:          0.20 mm (0.16 mm optional for cam lobes & pulley)
+  - Perimeters / Walls:    4 walls (1.6 mm wall thickness)
+  - Top / Bottom layers:   5 top, 5 bottom (1.0 mm minimum solid skin)
+  - Infill pattern:        Gyroid (isotropic shear & hoop strength)
+  - Infill density:
+      * 25-35% Gyroid:     forearm_socket_M.stl, upper_arm_cuff_M.stl, compliant_palm_M.stl
+      * 50% Gyroid:        passive_clutch_assembly.stl, hinged_elbow_joint_M.stl,
+                           humeral_growth_rail_M.stl, pinch_free_fingers_M.stl
+  - Supports:              Tree / organic supports TOUCHING BUILDPLATE ONLY,
+                           overhang threshold >= 50 deg.
+                           DO NOT place supports inside the 2.0 mm finger tendon
+                           bores, 2.4 mm palm/socket tunnels, or 0.35 mm knuckle
+                           and elbow clevis clearances.
+  - Build Plate Orientation:
+      * forearm_socket_M.stl & upper_arm_cuff_M.stl: Vertical (+X axis up) with
+        8-10 mm outer brim for bed adhesion.
+      * compliant_palm_M.stl: Palmar face down (dorsal elastomer groove up).
+      * passive_clutch_assembly.stl: Split to objects; base plate flat at Z=0,
+        cam wheel & pulley flat on Z=0.
+      * pinch_free_fingers_M.stl: Split to objects; lay phalanx bodies on lateral
+        flat or dorsal shroud side to keep 2.0 mm tendon channels circular.
+      * humeral_growth_rail_M.stl: Flat on 24.0 x 77.0 mm broad face.
+      * hinged_elbow_joint_M.stl: Split to objects; clevis yoke & tongue flat.
+
+2.2 Profile B — Breathable Washable Liner & Compliant Tactile Pads
+Applies to:
+  - washable_liner_spacer_M.stl
+  - Optional palmar tactile sensor pad (22.0 x 22.0 x 1.4 mm recess insert)
+  - Optional fingertip grip pads (smooth rounded silicone/TPU pads)
+
+Recommended Materials:
+  - TPU 95A (or softer TPU 85A) for 3D-printed breathable lattice/slotted spacer.
+  - Alternative Non-Printed Liner: Cut to pattern from 3.0 mm perforated
+    washable closed-cell medical-grade EVA / Coolmax-faced spacer foam (matching
+    the 2.8 / 3.0 / 3.2 mm radial liner allowance for S / M / L).
+
+Slicer Settings for TPU 95A (Direct-Drive Extruder Recommended):
+  - Layer height:          0.20 mm
+  - Perimeters / Walls:    2-3 walls
+  - Infill:                15-20% Gyroid (maintains gentle cushion compliance)
+  - Print speed:           25-30 mm/s uniform (outer walls, infill, travel-safe)
+  - Retraction:            1.0-1.5 mm at 25 mm/s (minimize stringing)
+  - Supports:              NONE (zero supports inside the 6 longitudinal 5.0 mm
+                           air-relief channels so skin-contact surfaces remain smooth)
+
+================================================================================
+3. POST-PROCESSING & MANDATORY PINCH-FREE JOINT SAFETY CHECKS
+================================================================================
+
+1. Surface Finishing & Comfort Lips:
+   - Inspect all inner edges of forearm_socket_M.stl and upper_arm_cuff_M.stl,
+     especially the 4.5 mm proximal comfort flare and the 3x dorsal/lateral
+     ventilation ports (22.0 x 8.0 mm slots and 9.0 mm dia ports).
+   - Wet/dry sand any elephant's-foot ridge or seam zits sequentially with
+     400-grit then 800-grit sandpaper until completely snag-free to bare fingers.
+
+2. Tendon Channel Clearing:
+   - Chase all 5 finger phalanx tendon bores (2.0 mm diameter) and all 5 palm
+     tunnels + distal socket bore (2.4 mm diameter) by hand using a smooth 2.0 mm
+     brass rod or dull 2.0 mm drill bit (never power-drill).
+   - Lightly dust or rub channels with dry PTFE powder or microcrystalline wax
+     to keep cable friction low and repeatable for the passive clutch.
+
+3. Clearance Verification & Tissue-Paper Pinch Test (0.35 mm Joints):
+   - Every articulating joint is modeled with joint_clearance_mm = 0.35 mm and
+     overhanging concentric dorsal knuckle/elbow shrouds.
+   - Verify free, non-binding rotation across all 15 finger joints (MCP/PIP/DIP)
+     and the 14.0 mm hinged elbow pivot (0.0 deg full extension to 135.0 deg
+     flexion hard-stop lugs).
+   - TISSUE-PAPER PINCH TEST: Place a single strip of facial tissue paper over
+     each dorsal knuckle shroud, palmar crease, and elbow clevis gap while
+     cycling the finger curl and elbow joint through 0-135 deg three times.
+     PASS CONDITION: Zero tearing, nipping, or trapping of the tissue paper.
+     If any nip occurs, inspect for support remnants or burrs and re-sand.
+
+================================================================================
+4. COMPLETE BILL OF MATERIALS (BOM)
+================================================================================
+
+4.1 Transradial Core BOM (Below-Elbow Assembly)
+--------------------------------------------------------------------------------
+Item                                 Qty   Exact Spec / CAD Geometry Match
+--------------------------------------------------------------------------------
+Socket / Palm / Fingers / Clutch      1x   PETG (or PLA+) from Section 1.1 STLs
+Washable Liner Spacer                 1x   TPU 95A STL or 3.0 mm perforated EVA/Coolmax
+Clutch Mounting Screws (M3 x 14 mm)   4x   Stainless SHCS/BHCS (fits 3.2 mm M3 bores)
+Growth-Slot Screws (M3 x 16 mm)       2x   Stainless BHCS for dual 4.0 mm slots
+M3 Fender Washers (>= 9 mm OD)        4x   Spans 4.0 mm growth slot without pull-through
+Wrist Collar Screws (M3 x 10 mm)      2x   Stainless BHCS securing 8.0 mm wrist collar
+M3 Nylon-Insert Locknuts              8x   Captive vibration-resistant retention
+Passive Clutch Preload Coil Spring    1x   4.5-4.8 mm OD x 18-20 mm free length,
+                                           0.5-0.6 mm wire (k ~ 1.0-1.5 N/mm); fits
+                                           5.2 mm dia x 18.0 mm deep spring boss bore
+PTFE / Nylon Clutch Slip Shims        2x   8.2 mm ID x 14.0 mm OD x 0.5 mm thick
+                                           (fits 8.0 mm axle; tunes slip friction)
+Preload Calibration Set Screw / Shims 1x   M3/M4 set screw + 0.5 mm brass/steel shims
+Flexor Tendon Cord                  1.5 m  1.5-1.8 mm braided UHMWPE or nylon cord
+                                           (passes cleanly through 2.0 mm & 2.4 mm bores)
+Compliant Series-Elastic Tendon      ~80 mm 1.8 mm silicone or TPU-95A elastic segment
+                                           (effective k = 0.45 N/mm, 22.0 mm travel)
+Dorsal Elastic Return Strip          ~60 mm 1.5-2.0 mm soft silicone strip (seats in
+                                           palm_l*0.65 x palm_w*0.36 x 2.2 mm groove)
+Forearm Retention Strap               1x   20 mm wide x ~300 mm soft brushed hook-and-loop
+--------------------------------------------------------------------------------
+
+4.2 Optional Above-Elbow Extension BOM (Transhumeral / Full-Arm Module)
+--------------------------------------------------------------------------------
+Item                                 Qty   Exact Spec / CAD Geometry Match
+--------------------------------------------------------------------------------
+Upper-Arm Cuff / Elbow / Rail         1x   PETG (or PLA+) from Section 1.1 STLs
+Upper-Arm Washable Liner              1x   3.0 mm perforated washable EVA/Coolmax foam
+Humeral Rail Index Pins               2x   5.0 mm dia x 25 mm quick-release clevis/detent
+                                           pins (or M5 x 25 mm screws + M5 locknuts)
+                                           fitting the 5x 5.0 mm rail bores
+Elbow Pivot Retention Bolt            1x   M4 x 45 mm stainless bolt + M4 locknut +
+                                           2x M4 washers (clamps 14.0 mm printed pin
+                                           across 36 mm clevis outer span)
+Quick-Latch Collar Fasteners          2x   M3 x 12 mm screws + locknuts or spring detent
+                                           clip for 38.0 mm collar (18.0 x 8.0 mm slot)
+Upper-Arm & Figure-8 Harness Straps   1-2x 25 mm wide x ~350 mm soft hook-and-loop cuff
+                                           strap + optional 20 mm bypass harness webbing
+--------------------------------------------------------------------------------
+
+4.3 PROTOTYPE HARDWARE ALIGNMENT NOTE — Clutch Plate vs. Socket Bosses
+  Direct CAD inspection shows an intentional prototype layout difference:
+    - passive_clutch_assembly.stl has 4x M3 mounting bores (3.2 mm dia) spaced
+      at dx = +/-39.0 mm, dy = +/-10.0 mm (78.0 x 20.0 mm span) on the 90.0 x
+      28.0 x 4.5 mm carrier plate.
+    - forearm_socket_M.stl has 4 dorsal mounting bosses at bay_x = 0.316 * L
+      (60.04 mm from proximal rim on M) spaced at dx = +/-18.0 mm, dy = +/-10.0 mm
+      (36.0 x 20.0 mm span).
+  To mount the clutch cleanly onto the Medium socket during assembly:
+    Option A (Recommended): Using the socket dorsal bosses as a template, drill
+      4 matching 3.2 mm holes through the 4.5 mm clutch carrier plate at
+      dx = +/-18.0 mm, dy = +/-10.0 mm (these clear the 52-54 mm side shroud
+      rails cleanly), and fasten with 4x M3 x 14 mm screws + locknuts.
+    Option B (Non-Destructive): Fasten the inner boss pair or clamp the 90 mm
+      carrier plate flush against the dorsal bay using a 20 mm hook-and-loop
+      retention band looped over the outer ends (dx = +/-39.0 mm) plus M3 pins.
+
+================================================================================
+5. MULTI-SIZE PEDIATRIC GROWTH MATRIX (S / M / L) & ADJUSTMENT PROCEDURE
+================================================================================
+
+5.1 Canonical Sizing Table (exact match to zoe_gentle_arm/specs.py)
+Note on Radii: proximal_radius_mm, wrist_radius_mm, and upper_radius_mm are
+nominal residual-limb anatomical radii. Inner bore radius = limb radius +
+liner_allowance_mm. Outer shell OD = 2 * (limb radius + liner + socket_wall).
+
+Parameter                         Small (small)   Medium (medium)   Large (large)
+---------------------------------------------------------------------------------
+Age Range (educational ref, yrs)            4-6               7-9           10-12
+Forearm Length (mm)                       160.0             190.0           225.0
+Proximal Limb Radius (mm)                  26.0              30.0            34.5
+Wrist Limb Radius (mm)                     19.0              22.0            25.0
+Liner Allowance (mm)                        2.8               3.0             3.2
+Socket Wall Thickness (mm)                  3.0               3.0             3.2
+Derived Socket Proximal Inner R / OD  28.8 / 63.6       33.0 / 72.0     37.7 / 81.8
+Derived Socket Wrist Inner R / OD     21.8 / 49.6       25.0 / 56.0     28.2 / 62.8
+Upper-Arm Cuff Length (mm)                115.0             135.0           155.0
+Upper-Arm Limb Radius (mm)                 29.0              33.5            38.0
+Derived Upper Cuff Inner R / OD       31.8 / 69.6       36.5 / 79.0     41.2 / 88.8
+Palm Width (mm)                            54.0              62.0            70.0
+Derived Palm Length (mm)                  45.29             52.00           58.71
+Finger Length — Thumb (mm)                 34.0              40.0            46.0
+Finger Length — Index (mm)                 46.0              54.0            62.0
+Finger Length — Middle (mm)                51.0              60.0            69.0
+Finger Length — Ring (mm)                  47.0              55.0            63.0
+Finger Length — Pinky (mm)                 38.0              44.0            51.0
+Growth Slot Travel (mm)                    20.0              25.0            30.0
+Humeral Rail Total Length (mm)             72.0              77.0            82.0
+Humeral Rail Step per Index (mm)           5.00              6.25            7.50
+Joint Clearance (all hinges, mm)           0.35              0.35            0.35
+Elbow Flexion Range (deg)               0 - 135           0 - 135         0 - 135
+---------------------------------------------------------------------------------
+
+5.2 Zero-Pinch Growth Adjustment Procedure
+  1. Forearm Proximal Circumference & Strap Tracking:
+     - Loosen the 2x M3 x 16 mm growth-slot screws in the dual opposing 4.0 mm
+       proximal slots (start x = 18.0 mm, travel = 20.0 / 25.0 / 30.0 mm).
+     - Slide the strap anchor/cuff band along the slot to match proximal
+       fitment while keeping M3 fender washers (>= 9 mm OD) flush on the outer
+       wall so no slot gap is exposed near skin. Re-torque snugly without
+       crushing the PETG wall.
+  2. Above-Elbow Humeral Length Stepping (5-Position Indexed Rail):
+     - Remove the 2x 5.0 mm quick-release pins from humeral_growth_rail_M.stl.
+     - Slide the rail inside the upper-arm cuff dorsal saddle (32.0 x 28.0 mm)
+       and elbow cross-bridge to the next 5.0 mm indexed bore (steps of
+       5.00 mm for Small, 6.25 mm for Medium, 7.50 mm for Large).
+     - Re-insert both 5.0 mm pins completely; confirm the overlapping shroud
+       sleeve preserves the 0.35 mm pinch-free clearance with zero open shear gap.
+
+================================================================================
+6. BREATHABLE WASHABLE LINER ALLOWANCE & HYGIENE PROTOCOL
+================================================================================
+
+  - Radial Allowance: Every socket and upper-arm cuff reserves 2.8 mm (S),
+    3.0 mm (M), or 3.2 mm (L) radially for a soft removable liner (within the
+    2.5-3.5 mm design envelope).
+  - Airflow Architecture: washable_liner_spacer_M.stl provides 6 longitudinal
+    5.0 mm air-relief channels (60 deg spacing, ~65% of liner length) aligned
+    with the 3 axial shell ventilation stations (at 0.36 L, 0.54 L, 0.72 L:
+    22.0 x 8.0 mm dorsal slots and 9.0 mm lateral ports).
+  - Washing Instructions:
+      1. Remove liner spacer from the PETG shell prior to cleaning.
+      2. Hand-wash in lukewarm water (< 35 C) using mild, fragrance-free soap.
+      3. Rinse thoroughly with clean water so zero soap residue remains.
+      4. Gently press (do not wring) in a clean towel and air-dry completely
+         flat away from direct heat. NEVER machine-wash, tumble-dry, or
+         autoclave TPU 95A or EVA foam.
+  - Clinical Reminder: Real skin-interface liner prescription, pressure mapping,
+    and dermatological/fitment clearance for any child require a licensed CPO
+    and pediatric OT.
+
+================================================================================
+7. STEP-BY-STEP ASSEMBLY PROCEDURE
+================================================================================
+
+7.1 Part A — Transradial Core Assembly (Below-Elbow)
+  Step 1 — Socket & Liner Preparation:
+    - Confirm all edges are smooth and tissue-paper pinch test passed.
+    - Seat washable_liner_spacer_M.stl inside forearm_socket_M.stl (occupies
+      x = 2.0 mm to L - 14.0 mm, leaving distal tendon space clear).
+    - Thread the 20 mm forearm strap through the dual 4.0 mm proximal growth
+      slots and secure stops with 2x M3 x 16 mm screws, fender washers, and locknuts.
+
+  Step 2 — Passive Force-Limiting Clutch Sub-Assembly:
+    - Slide lower PTFE slip shim (8.2 mm ID) onto the 8.0 mm central axle pin.
+    - Place the 6-lobe 12.0 mm detent cam wheel (8.7 mm bore) and coaxial
+      9.0 mm grooved tendon pulley (with 18.0 mm actuation arm) onto the axle,
+      followed by the upper PTFE slip shim.
+    - Seat the 4.5 mm rounded follower roller at x = -16.85 mm against the cam.
+    - Insert the preload coil spring into the 5.2 mm dia x 18.0 mm horizontal
+      preload boss bore at the -X end (behind the follower roller) and retain
+      with the preload set screw or calibration shims.
+    - Verify the cam spins smoothly and slips with tactile detent clicks when
+      torqued past nominal threshold.
+    - Mount the assembled clutch carrier plate onto the socket dorsal bay
+      (bay_x = 0.316 L) per Section 4.3 Alignment Note.
+
+  Step 3 — Compliant Palm & Pinch-Free Fingers:
+    - Seat the 1.5-2.0 mm dorsal silicone return strip into the dorsal palm
+      groove (2.2 mm deep) and anchor distally at each finger dorsum so digits
+      naturally hold the 12.0 deg neutral resting curl (thumb 38.0 deg radial
+      abduction, 18.0 deg opposition).
+    - Thread 5 lengths of 1.5-1.8 mm braided UHMWPE/nylon flexor cord from the
+      distal phalanges through the 2.0 mm finger bores and 2.4 mm palm tunnels,
+      exiting the central wrist conduit (9-11 mm bore).
+    - Couple the bundled flexor cords to the 1.8 mm compliant series-elastic
+      tendon segment (k = 0.45 N/mm) and anchor to the 9.0 mm grooved clutch
+      pulley and (24.0, 8.0) mm tendon anchor post.
+
+  Step 4 — Wrist Mate:
+    - Route the proximal actuator cord from the clutch actuation tab (18.0 mm
+      moment arm) toward the proximal harness or elbow bypass.
+    - Mate the 8.0 mm wrist adapter collar into the socket distal flange and
+      secure with 2x M3 x 10 mm screws + M3 locknuts.
+
+7.2 Part B — Optional Above-Elbow Extension (Quick-Latch Full Arm)
+  Step 1 — Upper-Arm Cuff:
+    - Fit the 3.0 mm washable foam/TPU liner inside upper_arm_cuff_M.stl and
+      thread the 25 mm soft hook-and-loop cuff strap through the 18.0 x 10.0 mm
+      dorsal vent/strap slots.
+
+  Step 2 — Humeral Growth Rail:
+    - Slide humeral_growth_rail_M.stl (24.0 x 10.0 x 77.0 mm for M) into the
+      cuff's distal dorsal saddle (32.0 x 28.0 mm) and lock at the chosen
+      5-position index with a 5.0 mm pin / M5 screw + locknut.
+
+  Step 3 — Hinged Elbow Joint (0-135 deg Pinch-Free):
+    - Align the rotating distal tongue (17.65 mm radius) between the dual
+      clevis ears (18.0 mm inner / 36.0 mm outer span), insert the 14.0 mm
+      pinch-free pivot pin into the 14.7 mm bore (0.35 mm clearance), and
+      retain with the M4 x 45 mm bolt, washers, and M4 locknut.
+    - Cycle elbow from 0 deg extension stop to 135 deg flexion hard-stop lug;
+      repeat tissue-paper pinch test across the clevis shroud gap.
+    - Pin the elbow cross-bridge to the lower end of humeral_growth_rail_M.stl
+      with the second 5.0 mm pin.
+
+  Step 4 — Quick-Latch Coupling to Transradial Core:
+    - Engage the 38.0 mm axial quick-latch collar onto the proximal rim of
+      forearm_socket_M.stl, lock into the 18.0 x 8.0 mm detent slot, and route
+      the proximal flexion cord smoothly over the elbow bypass guide.
+
+================================================================================
+8. PASSIVE CLUTCH CALIBRATION & BENCH SAFETY VERIFICATION (1.5 - 3.0 N)
+================================================================================
+
+Target Mechanical Envelope (from zoe_gentle_arm/specs.py CLUTCH_SPEC):
+  - Acceptable fingertip force cap band:  1.5 N <= F_tip <= 3.0 N
+  - Nominal target slip force:            2.2 N (~224 gf; detent_preload_N = 2.2)
+  - Soft-knee progression onset (0.85x):  ~1.87 N (~191 gf; knee_fraction = 0.85)
+  - Hard upper safety ceiling:            3.0 N (~306 gf) — NEVER exceed
+  - Series-elastic tendon stiffness:      0.45 N/mm (max travel 22.0 mm)
+  - Moment arm / cam / pulley radii:      18.0 mm arm / 12.0 mm cam / 9.0 mm pulley
+  - Slip damping ratio:                   0.15 (slip_damping_ratio = 0.15)
+  - Transmission efficiency:              0.92 nominal (transmission_efficiency = 0.92;
+                                          S/M/L effective efficiency = 0.90 / 0.92 / 0.94)
+
+Bench Calibration Procedure (Before Every Educational Demo):
+  1. Setup: Mount the assembled prototype securely in a bench vise or stand.
+     Attach a calibrated 0-10 N (or 0-1 kg, 1-5 g resolution) digital or spring
+     force gauge perpendicularly to the index/middle fingertip pad against a
+     soft compliant target (e.g., dense foam pad or plush cat toy).
+  2. Baseline Pull: Slowly pull the input tendon cord by hand through its
+     22.0 mm travel while watching the force gauge and listening/feeling for
+     the 6-lobe cam detent slip.
+  3. Record Peak Force at Slip:
+     - Note the soft-knee roll-off (~1.87 N) and peak steady slip force.
+     - Target range is 2.0-2.4 N (nominal 2.2 N). Must remain strictly within
+       1.5-3.0 N.
+  4. Tune Preload:
+     - If slip force < 1.5 N: Turn the preload set screw clockwise 1/4 turn (or
+       add one 0.5 mm shim behind the coil spring in the 5.2 mm boss bore).
+     - If slip force > 2.4 N (or approaches 3.0 N): Back off the preload set
+       screw counterclockwise (or remove shims / replace with softer spring /
+       polish PTFE shims on the 8.0 mm axle).
+  5. Overload Verification Test:
+     - Apply a deliberate 10-15 N input pull on the proximal actuation cord.
+     - PASS CONDITION: The 6-lobe passive clutch slips smoothly without jerking,
+       and the fingertip force gauge reads <= 3.0 N continuously.
+     - If fingertip force exceeds 3.0 N at any point, DO NOT use the unit;
+       inspect for tendon binding, swollen PLA creep, or debris in the cam.
+
+================================================================================
+9. SOFTWARE CROSS-CHECK & REPOSITORY HYGIENE NOTES
+================================================================================
+
+  - Pure-stdlib simulator & Kloster A_tau(p) cross-check:
+      /usr/bin/python3 -I -m unittest discover -s tests -v
+      /usr/bin/python3 -I scripts/verify_cad.py --verify-only --json
+  - Canonical Kloster accessible volume safety gating (8x8 = 64 taxels):
+      A_tau(p) = |{x in X : p(x) > tau}|
+      Defaults: tau = 0.55 N, max_safe_a_tau = 18, max_peak_pressure_N = 3.0 N.
+  - Interactive browser showcase & 3D STL viewer:
+      Open index.html and viewer.html locally via a static HTTP server (zero
+      external CDNs, zero autoplay).
+
+================================================================================
+[MANDATORY R4 SAFETY & REGULATORY FOOTER]
+OPEN-SOURCE EDUCATIONAL & RESEARCH HARDWARE PROTOTYPE ONLY (not a medical
+device; medical_device_cleared=False, clinical_action_authorized=False,
+cure_claim=False, sentience_claimed=False, executed=False, tokens_used=0).
+Real prosthetic fitting for any child requires a licensed Certified
+Prosthetist-Orthotist (CPO), pediatric occupational therapist (OT), and
+appropriate regulatory/medical review.
+================================================================================

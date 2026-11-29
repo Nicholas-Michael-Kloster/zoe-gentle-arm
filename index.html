@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>zoe-gentle-arm — Synthetic BSI Pediatric Gentle-Touch Prototype Showcase</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./assets/styles.css">
+</head>
+<body>
+  <div class="r4-banner" role="region" aria-label="Educational and Research Prototype Safety Notice">
+    <div class="r4-banner-inner">
+      <div class="r4-banner-title">
+        OPEN-SOURCE EDUCATIONAL &amp; RESEARCH HARDWARE PROTOTYPE ONLY — Not a cleared or approved medical device. Real prosthetic fitting for any child requires a licensed Certified Prosthetist-Orthotist (CPO), pediatric occupational therapist (OT), and appropriate regulatory/medical review.
+      </div>
+      <div class="r4-flags-strip" aria-label="Safety metadata flags">
+        <span class="r4-flag-pill">medical_device_cleared=False</span>
+        <span class="r4-flag-pill">clinical_action_authorized=False</span>
+        <span class="r4-flag-pill">cure_claim=False</span>
+        <span class="r4-flag-pill">sentience_claimed=False</span>
+        <span class="r4-flag-pill">executed=False</span>
+        <span class="r4-flag-pill">tokens_used=0</span>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="brand" href="./index.html">
+        <span class="brand-mark" aria-hidden="true">ZG</span>
+        <span class="brand-text">
+          <strong>zoe-gentle-arm</strong>
+          <span>Bio-Inspired Synthetic Interface (Synthetic BSI) Prototype</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a class="nav-link active" href="./index.html">Showcase &amp; Simulator</a>
+        <a class="nav-link" href="./viewer.html">Interactive 3D STL Viewer</a>
+        <a class="nav-link" href="./PRINT_GUIDE.txt">Print &amp; BOM Guide (.txt)</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card hero-card">
+      <div class="hero-grid">
+        <div>
+          <span class="hero-eyebrow">Synthetic BSI = Bio-Inspired Synthetic Interface</span>
+          <h1 class="hero-title">Gentle Compliant Touch Prototype — &ldquo;because every kid should be able to pet a cat&rdquo;</h1>
+          <p class="hero-tagline">Intrinsic passive mechanical safety (1.5–3.0 N cap), growth-adjustable sizing (4–12y), and offline Kloster A<sub>&tau;</sub>(p) tactile gating.</p>
+          <p class="hero-lead">
+            <strong>zoe-gentle-arm</strong> is an open-source, 3D-printable educational and research hardware prototype exploring non-sentient passive compliant mechanics (<code>sentience_claimed=False</code>, zero autonomous clinical actuation). Series-elastic tendons and a passive detent slip-clutch cap fingertip stroke forces before any electronic control loop is even needed.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="./viewer.html">Open Interactive 3D STL Viewer</a>
+            <a class="btn btn-teal" href="#kinematics-simulator">Explore Force &amp; A<sub>&tau;</sub>(p) Simulator</a>
+            <a class="btn" href="./PRINT_GUIDE.txt">Read Print &amp; BOM Guide</a>
+          </div>
+        </div>
+        <div class="hero-metrics" aria-label="Prototype specification highlights">
+          <div class="metric-box">
+            <span class="metric-label">Passive Clutch Cap</span>
+            <span class="metric-value">1.5 – 3.0 N</span>
+            <span class="metric-note">Nominal 2.2 N detent slip, C<sup>1</sup> knee at 85%</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Kloster Tactile Bound</span>
+            <span class="metric-value">A<sub>&tau;</sub>(p) &le; 18</span>
+            <span class="metric-note">8&times;8 grid, &tau; = 0.55 N, peak &le; 3.0 N</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Modular Growth Sizing</span>
+            <span class="metric-value">S / M / L (4–12y)</span>
+            <span class="metric-note">20–30 mm slot travel, 2.8–3.2 mm washable liner</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Watertight CAD &amp; DXF</span>
+            <span class="metric-value">12 STLs + 4 DXFs</span>
+            <span class="metric-note">Transradial &amp; 0–135&deg; Above-Elbow extension</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="kinematics-simulator">
+      <div class="section-header">
+        <div>
+          <h2>Interactive Compliant-Force &amp; Kloster A<sub>&tau;</sub>(p) Safety Simulator</h2>
+          <p class="section-subtitle">Exact IEEE-754 parity with pure-Python <code>simulate_gentle_touch</code> and <code>evaluate_tactile_safety</code> (updates strictly on your input; no automatic loops).</p>
+        </div>
+        <a id="assembly-viewer-link" class="btn btn-sm btn-primary" href="./viewer.html?mode=transradial&amp;size=M">Inspect Active Mode in 3D Viewer &rarr;</a>
+      </div>
+
+      <div class="sim-layout">
+        <div class="controls-panel" aria-label="Simulator controls">
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="ctrl-tension">Applied Tendon Tension</label>
+              <span class="control-val" id="val-tension">2.0 N</span>
+            </div>
+            <input id="ctrl-tension" type="range" min="0" max="15" step="0.1" value="2.0">
+            <span class="control-hint">Try 10–15 N to observe passive slip capping vs. a rigid claw.</span>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="ctrl-compliance">Target Compliance (k<sub>target</sub>)</label>
+              <span class="control-val" id="val-compliance">0.35 N/mm</span>
+            </div>
+            <input id="ctrl-compliance" type="range" min="0.05" max="10.0" step="0.05" value="0.35">
+            <span class="control-hint">Soft cat fur ~0.08–0.35 N/mm; palm ~1.5 N/mm; rigid ~10 N/mm.</span>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="ctrl-clutch">Passive Clutch Limit</label>
+              <span class="control-val" id="val-clutch">2.2 N</span>
+            </div>
+            <input id="ctrl-clutch" type="range" min="1.5" max="3.0" step="0.1" value="2.2">
+            <span class="control-hint">Mechanical slip preload band (1.5–3.0 N).</span>
+          </div>
+
+          <div class="control-group">
+            <span class="control-label-row">Pediatric Size Preset</span>
+            <div class="segmented" role="group" aria-label="Pediatric size preset">
+              <button type="button" class="seg-btn" data-size-btn="small">Small (4–6y)</button>
+              <button type="button" class="seg-btn active" data-size-btn="medium">Medium (7–9y)</button>
+              <button type="button" class="seg-btn" data-size-btn="large">Large (10–12y)</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <span class="control-label-row">Assembly Architecture Mode</span>
+            <div class="segmented" role="group" aria-label="Assembly architecture mode">
+              <button type="button" class="seg-btn active" data-mode-btn="transradial">Transradial</button>
+              <button type="button" class="seg-btn" data-mode-btn="full_arm">Full-Arm (Above-Elbow)</button>
+            </div>
+            <span class="control-hint" id="out-assembly-summary">Transradial Below-Elbow (Forearm 190 mm + Washable Liner 3 mm + Clutch + Compliant Hand)</span>
+          </div>
+
+          <hr style="border:0; border-top:1px solid var(--border-light); margin:0.1rem 0;">
+
+          <div class="control-group">
+            <span class="control-label-row">Tactile Pressure Scenarios (8&times;8 Grid)</span>
+            <div class="preset-grid" role="group" aria-label="Tactile scenario presets">
+              <button type="button" class="preset-btn active" data-preset-btn="gentle_cat_stroke">Gentle Cat Stroke</button>
+              <button type="button" class="preset-btn" data-preset-btn="broad_palm_press">Broad Palm Press</button>
+              <button type="button" class="preset-btn" data-preset-btn="sharp_corner_poke">Sharp Corner Poke</button>
+              <button type="button" class="preset-btn" data-preset-btn="noisy_sensor_uncertainty">Noisy Sensor Uncertainty</button>
+            </div>
+            <span class="control-hint" id="preset-description">Soft compliant fur contact (~12 taxels &gt; tau, peak ~1.00 N). Safe to pet.</span>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="ctrl-tau">Kloster Threshold (&tau;)</label>
+              <span class="control-val" id="val-tau">0.55 N</span>
+            </div>
+            <input id="ctrl-tau" type="range" min="0.10" max="1.50" step="0.05" value="0.55">
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="ctrl-max-atau">Max Safe Accessible Taxels (max A<sub>&tau;</sub>)</label>
+              <span class="control-val" id="val-max-atau">18</span>
+            </div>
+            <input id="ctrl-max-atau" type="range" min="1" max="36" step="1" value="18">
+          </div>
+        </div>
+
+        <div class="viz-stack">
+          <div class="viz-grid-2">
+            <div class="viz-box">
+              <h3>Passive Clutch vs. Unclutched Rigid Claw</h3>
+              <p class="viz-caption">Series-elastic tendon (0.45 N/mm) + passive detent clutch caps fingertip force inside the 1.5–3.0 N gentle band.</p>
+              <svg id="force-curve-svg" class="svg-chart" role="img" aria-label="Passive clutch vs rigid claw force curve"></svg>
+            </div>
+
+            <div class="viz-box">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.35rem;">
+                <h3 style="margin:0;">Kloster A<sub>&tau;</sub>(p) 8&times;8 Tactile Heatmap</h3>
+                <span id="out-gate-badge" class="status-badge safe">ALLOW_GENTLE_TOUCH</span>
+              </div>
+              <p class="viz-caption">Click any taxel to boost +0.50 N (Shift+click resets to 0.10 N). Outlined cells exceed &tau; under conservative <code>p<sub>eff</sub> = p + u</code>.</p>
+              <div id="taxel-grid" class="taxel-grid" role="grid" aria-label="8 by 8 tactile sensor taxel grid"></div>
+            </div>
+          </div>
+
+          <div class="readout-strip" aria-label="Live simulation telemetry">
+            <div class="readout-item">
+              <span class="label">Fingertip Force</span>
+              <span class="val" id="out-fingertip-force">1.840 N</span>
+            </div>
+            <div class="readout-item">
+              <span class="label">Passive Clutch State</span>
+              <span class="val" id="out-clutch-state">COMPLIANT</span>
+            </div>
+            <div class="readout-item">
+              <span class="label">Tendon Elongation</span>
+              <span class="val" id="out-tendon-elong">4.09 mm</span>
+            </div>
+            <div class="readout-item">
+              <span class="label">Joint Flexion (MCP/PIP/DIP)</span>
+              <span class="val" id="out-joint-angles">15.0° / 11.7° / 6.7°</span>
+            </div>
+            <div class="readout-item">
+              <span class="label">A<sub>&tau;</sub>(p<sub>raw</sub>)</span>
+              <span class="val" id="out-atau-raw">12 / 64</span>
+            </div>
+            <div class="readout-item">
+              <span class="label">A<sub>&tau;</sub>(p<sub>eff</sub>) / Bound</span>
+              <span class="val" id="out-atau-eff">12 / 18</span>
+            </div>
+            <div class="readout-item">
+              <span class="label">Effective Peak Pressure</span>
+              <span class="val" id="out-peak-eff">1.00 N</span>
+            </div>
+            <div class="readout-item">
+              <span class="label">Gate Reason</span>
+              <span class="val" id="out-reason">within_safe_bounds</span>
+            </div>
+          </div>
+
+          <div class="safety-meta-box" id="out-safety-metadata">
+            {"medical_device_cleared":false,"clinical_action_authorized":false,"cure_claim":false,"sentience_claimed":false,"executed":false,"tokens_used":0}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-header">
+        <div>
+          <h2>Pediatric Growth Sizing &amp; Modular Arm Architecture</h2>
+          <p class="section-subtitle">Parametric geometry shared identically across <code>specs.py</code>, OpenSCAD <code>.SCAD</code>, AutoCAD <code>.DXF</code>, and watertight <code>.STL</code> files.</p>
+        </div>
+      </div>
+
+      <div class="cards-3" style="margin-bottom:1rem;">
+        <article class="subcard" data-size-card="small">
+          <h3>Small Preset (Ages 4–6)</h3>
+          <ul class="spec-list">
+            <li><span>Forearm Length</span><strong>160.0 mm</strong></li>
+            <li><span>Proximal / Wrist Radius</span><strong>26.0 / 19.0 mm</strong></li>
+            <li><span>Washable Liner Allowance</span><strong>2.8 mm</strong></li>
+            <li><span>Growth Slot Travel</span><strong>20.0 mm</strong></li>
+            <li><span>Palm Width</span><strong>54.0 mm</strong></li>
+            <li><span>Upper Cuff (Above-Elbow)</span><strong>115.0 mm</strong></li>
+          </ul>
+        </article>
+        <article class="subcard highlight" data-size-card="medium">
+          <h3>Medium Preset (Ages 7–9)</h3>
+          <ul class="spec-list">
+            <li><span>Forearm Length</span><strong>190.0 mm</strong></li>
+            <li><span>Proximal / Wrist Radius</span><strong>30.0 / 22.0 mm</strong></li>
+            <li><span>Washable Liner Allowance</span><strong>3.0 mm</strong></li>
+            <li><span>Growth Slot Travel</span><strong>25.0 mm</strong></li>
+            <li><span>Palm Width</span><strong>62.0 mm</strong></li>
+            <li><span>Upper Cuff (Above-Elbow)</span><strong>135.0 mm</strong></li>
+          </ul>
+        </article>
+        <article class="subcard" data-size-card="large">
+          <h3>Large Preset (Ages 10–12)</h3>
+          <ul class="spec-list">
+            <li><span>Forearm Length</span><strong>225.0 mm</strong></li>
+            <li><span>Proximal / Wrist Radius</span><strong>34.5 / 25.0 mm</strong></li>
+            <li><span>Washable Liner Allowance</span><strong>3.2 mm</strong></li>
+            <li><span>Growth Slot Travel</span><strong>30.0 mm</strong></li>
+            <li><span>Palm Width</span><strong>70.0 mm</strong></li>
+            <li><span>Upper Cuff (Above-Elbow)</span><strong>155.0 mm</strong></li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="cards-2">
+        <article class="subcard">
+          <h3>Transradial (Below-Elbow) Module</h3>
+          <p style="margin:0 0 0.5rem; font-size:0.88rem; color:var(--text-muted);">
+            Tapered socket shell with ventilation and growth-adjustment slots, removable breathable washable liner spacer (2.8–3.2 mm allowance), dorsal passive force-limiting clutch (1.5–3.0 N), compliant palm, and pinch-free rounded-bridge fingers.
+          </p>
+          <a class="btn btn-sm" href="./viewer.html?mode=transradial&amp;size=M">View Transradial in 3D &rarr;</a>
+        </article>
+        <article class="subcard">
+          <h3>Optional Above-Elbow / Full-Arm Extension</h3>
+          <p style="margin:0 0 0.5rem; font-size:0.88rem; color:var(--text-muted);">
+            Adds a contoured humeral cuff, 5-position humeral growth rail, and pinch-free hinged elbow joint with mechanical 0&deg;–135&deg; flexion stops and quick-latch coupling onto the transradial forearm assembly.
+          </p>
+          <a class="btn btn-sm" href="./viewer.html?mode=full_arm&amp;size=M">View Full-Arm in 3D &rarr;</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-header">
+        <div>
+          <h2>CAD &amp; AutoCAD DXF Engineering Visual Gallery</h2>
+          <p class="section-subtitle">Automated multi-view watertight STL renders and pure-stdlib AC1009 AutoCAD DXF blueprint sheets.</p>
+        </div>
+      </div>
+
+      <div class="gallery-grid">
+        <article class="gallery-card">
+          <div class="gallery-img-wrap">
+            <img src="./cad/previews/transradial_assembly_preview.png" alt="Transradial gentle-touch 4-view CAD render" width="1600" height="1100" loading="eager">
+          </div>
+          <div class="gallery-body">
+            <span class="gallery-tag">CAD 3D Render</span>
+            <h3>Transradial Gentle-Touch Assembly (Medium, 7–9y)</h3>
+            <p>Tapered socket, breathable washable liner allowance, dorsal passive clutch, and compliant hand (30,784 tris, open=0, non-manifold=0).</p>
+          </div>
+        </article>
+
+        <article class="gallery-card">
+          <div class="gallery-img-wrap">
+            <img src="./cad/previews/full_arm_assembly_preview.png" alt="Full above-elbow gentle-touch 4-view CAD render" width="1600" height="1100" loading="eager">
+          </div>
+          <div class="gallery-body">
+            <span class="gallery-tag">CAD 3D Render</span>
+            <h3>Full Above-Elbow Assembly (25&deg; Elbow Flexion)</h3>
+            <p>Humeral cuff, 5-position growth rail, and 0–135&deg; pinch-free hinged elbow coupled to the transradial arm (44,984 tris, open=0).</p>
+          </div>
+        </article>
+
+        <article class="gallery-card">
+          <div class="gallery-img-wrap">
+            <img src="./cad/previews/passive_clutch_preview.png" alt="Passive force-limiting clutch 4-view CAD render" width="1600" height="1100" loading="eager">
+          </div>
+          <div class="gallery-body">
+            <span class="gallery-tag">CAD 3D Render</span>
+            <h3>Passive Force-Limiting Clutch (1.5–3.0 N Cap)</h3>
+            <p>Detent cam (12.0 mm radius), pulley (9.0 mm radius), and elastic tendon channel capping stroke/pinch forces mechanically.</p>
+          </div>
+        </article>
+
+        <article class="gallery-card">
+          <div class="gallery-img-wrap">
+            <img src="./cad/previews/pediatric_growth_sizes_preview.png" alt="Pediatric Small Medium Large growth comparison CAD render" width="1600" height="1100" loading="eager">
+          </div>
+          <div class="gallery-body">
+            <span class="gallery-tag">CAD 3D Render</span>
+            <h3>Pediatric Growth Sizing Comparison (S / M / L)</h3>
+            <p>Side-by-side Small (4–6y), Medium (7–9y), and Large (10–12y) assemblies demonstrating parametric scaling and growth-slot travel.</p>
+          </div>
+        </article>
+
+        <article class="gallery-card">
+          <div class="gallery-img-wrap">
+            <img src="./cad/previews/dxf_transradial_preview.png" alt="AutoCAD DXF transradial engineering sheet preview" width="2240" height="1610" loading="eager">
+          </div>
+          <div class="gallery-body">
+            <span class="gallery-tag">AutoCAD AC1009 DXF</span>
+            <h3>DXF Sheet: Transradial Assembly</h3>
+            <p>Multi-layer orthographic blueprint for socket taper, washable liner allowance, tendon routing, and compliant hand geometry.</p>
+          </div>
+        </article>
+
+        <article class="gallery-card">
+          <div class="gallery-img-wrap">
+            <img src="./cad/previews/dxf_above_elbow_preview.png" alt="AutoCAD DXF above-elbow extension engineering sheet preview" width="2240" height="1610" loading="eager">
+          </div>
+          <div class="gallery-body">
+            <span class="gallery-tag">AutoCAD AC1009 DXF</span>
+            <h3>DXF Sheet: Above-Elbow Extension Module</h3>
+            <p>Orthographic drawing detailing humeral cuff, 5-position growth rail, and pinch-free 0–135&deg; elbow hinge stops.</p>
+          </div>
+        </article>
+
+        <article class="gallery-card">
+          <div class="gallery-img-wrap">
+            <img src="./cad/previews/dxf_clutch_preview.png" alt="AutoCAD DXF passive clutch and tendon sheet preview" width="2240" height="1610" loading="eager">
+          </div>
+          <div class="gallery-body">
+            <span class="gallery-tag">AutoCAD AC1009 DXF</span>
+            <h3>DXF Sheet: Passive Clutch &amp; Elastic Tendon</h3>
+            <p>Dimensioned detent cam, 18.0 mm moment arm, 0.45 N/mm series-elastic tendon spec, and 1.5–3.0 N slip band.</p>
+          </div>
+        </article>
+
+        <article class="gallery-card">
+          <div class="gallery-img-wrap">
+            <img src="./cad/previews/dxf_growth_matrix_preview.png" alt="AutoCAD DXF pediatric growth sizing matrix preview" width="2240" height="1610" loading="eager">
+          </div>
+          <div class="gallery-body">
+            <span class="gallery-tag">AutoCAD AC1009 DXF</span>
+            <h3>DXF Sheet: Pediatric Growth Sizing Matrix</h3>
+            <p>Comparative S / M / L dimensional matrix and CPO/pediatric OT regulatory disclaimer title block.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <div class="footer-links">
+        <a href="./index.html">Showcase &amp; Simulator</a>
+        <a href="./viewer.html">Interactive 3D STL Viewer</a>
+        <a href="./PRINT_GUIDE.txt">Print &amp; BOM Guide (PRINT_GUIDE.txt)</a>
+        <a href="./assets/manifest.json">Prototype Manifest (JSON)</a>
+      </div>
+      <pre class="footer-disclaimer">OPEN-SOURCE EDUCATIONAL &amp; RESEARCH HARDWARE PROTOTYPE ONLY (not a medical device; medical_device_cleared=False, clinical_action_authorized=False, cure_claim=False, sentience_claimed=False, executed=False, tokens_used=0). Real prosthetic fitting for any child requires a licensed Certified Prosthetist-Orthotist (CPO), pediatric occupational therapist (OT), and appropriate regulatory/medical review.
+
+Scope &amp; Bio-Inspired Framing:
+  This project is an open-source educational and research hardware prototype exploring a bio-inspired synthetic interface ('synthetic BSI') with passive compliant mechanics for gentle touch ('because every kid should be able to pet a cat'). It models non-sentient passive mechanical force limiting and offline tactile bounds only, with zero autonomous clinical actuation.
+
+Mandatory Clinical &amp; Regulatory Review:
+  This prototype is NOT a cleared or approved medical device and is NOT authorized for clinical use, patient fitting, or therapeutic claims. Any real prosthetic evaluation, sizing, liner selection, or fitting for a child requires a licensed Certified Prosthetist-Orthotist (CPO), a pediatric occupational therapist (OT), and appropriate regulatory and medical review.
+
+Safety Metadata Flags:
+  medical_device_cleared=False, clinical_action_authorized=False, cure_claim=False, sentience_claimed=False, executed=False, tokens_used=0.</pre>
+    </div>
+  </footer>
+
+  <script src="./assets/kinematics_demo.js"></script>
+</body>
+</html>

@@ -1,3 +1,5 @@
+> **Consolidated Repository Notice:** `zoe-gentle-arm` is now maintained inside [**maison-zoe-hardware**](https://github.com/Nicholas-Michael-Kloster/maison-zoe-hardware/tree/main/packages/zoe-gentle-arm).
+
 # zoe-gentle-arm
 
 ![](https://komarev.com/ghpvc/?username=Ablation-Tool&color=grey)
